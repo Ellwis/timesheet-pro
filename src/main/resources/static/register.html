@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#0f172a">
+    <title>TimeFlow | ثبت‌نام</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body class="auth-page">
+<section class="auth-shell single-auth">
+    <div class="auth-visual">
+        <div class="auth-brand"><div class="brand-mark">TF</div><div><div class="brand-name">TIME<span>FLOW</span></div><div class="brand-subtitle">سامانه شخصی مدیریت کارکرد</div></div></div>
+        <div class="auth-copy"><span class="auth-kicker">حساب شخصی خودت را بساز</span><h1>یک تایم‌شیت مستقل برای ثبت دقیق روزهای کاری.</h1><p>بعد از ثبت‌نام وارد صفحه ورود می‌شوی و با نام کاربری و رمز عبور وارد داشبورد اختصاصی خودت می‌شوی.</p></div>
+        <div class="auth-features"><article><strong>شخصی</strong><span>اطلاعات مستقل</span></article><article><strong>ساده</strong><span>بدون پیچیدگی</span></article><article><strong>سریع</strong><span>ثبت روزانه</span></article></div>
+    </div>
+    <div class="auth-panel">
+        <button id="authThemeBtn" class="icon-btn auth-theme" type="button">◐</button>
+        <div class="auth-card">
+            <div class="mobile-brand">TIME<span>FLOW</span></div>
+            <h2>ساخت حساب</h2>
+            <p>نام، نام کاربری و رمز عبور را وارد کن.</p>
+            <form id="registerForm" class="auth-form">
+                <label class="auth-field"><span>نام و نام خانوادگی</span><input id="displayName" autocomplete="name" placeholder="مثلاً محمد احمدی" required></label>
+                <label class="auth-field"><span>نام کاربری</span><input id="username" autocomplete="username" placeholder="نام کاربری انگلیسی" required></label>
+                <label class="auth-field"><span>رمز عبور</span><div class="password-row"><input id="password" type="password" autocomplete="new-password" placeholder="حداقل ۴ کاراکتر" required><button class="password-toggle" type="button">نمایش</button></div></label>
+                <button id="submitButton" class="primary-btn full" type="submit">ایجاد حساب</button>
+            </form>
+            <div id="authError" class="auth-error"></div>
+            <p class="auth-link">حساب داری؟ <a href="/login.html">وارد شو</a></p>
+        </div>
+    </div>
+</section>
+<script src="/auth.js"></script>
+</body>
+</html>

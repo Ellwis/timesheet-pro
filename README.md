@@ -1,2 +1,41 @@
-# timesheet-pro
-this is free time sheet to calculate your enter and exit .... hope to enjoy 
+# TimeFlow 1.2.0
+
+اپ شخصی ثبت ورود و خروج، مرخصی و گزارش کارکرد با Java 21، Spring Boot و SQLite.
+
+## تغییرات نسخه 1.2.0
+
+- رفع کامل مشکل ورود و ثبت‌نام با حذف Basic Auth مزاحم و استفاده از Session داخلی
+- یک فرم واحد برای ورود و ثبت‌نام
+- تقویم ماهانه تعاملی برای ثبت کارکرد
+- باز شدن مودال با کلیک روی هر روز
+- ثبت ساعت ورود، خروج و یادداشت از داخل مودال
+- گزارش دوره ۲۰ تا ۱۹
+- نمودار کارکرد روزانه، وضعیت دوره و تراز اضافه‌کار/کسری
+- دارک‌مد و طراحی Responsive
+
+## اجرا
+
+```bash
+mkdir -p data
+mvn clean package
+java -jar target/timesheet-pro-1.2.0.jar
+```
+
+آدرس: `http://localhost:8080`
+
+## دیتابیس
+
+مسیر پیش‌فرض: `./data/timesheet.db`
+
+```bash
+TIMESHEET_DB_PATH=/opt/timesheet/data/timesheet.db java -jar target/timesheet-pro-1.2.0.jar
+```
+
+
+## نسخه 1.4.0
+
+- رفع توقف کامل JavaScript داشبورد به‌دلیل توابع تعریف‌نشده
+- اتصال مجدد تمام دکمه‌ها و ناوبری داشبورد
+- صفحه ورود دو ستونه با طرح SVG داخلی و بدون وابستگی خارجی
+- بازطراحی داشبورد، کارت‌ها، نوار پیشرفت، سایدبار، تقویم، مرخصی و گزارش
+- پیام‌های موفقیت و خطا و وضعیت loading برای عملیات‌ها

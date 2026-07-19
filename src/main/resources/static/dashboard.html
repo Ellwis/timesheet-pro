@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#0f172a">
+    <title>TimeFlow | داشبورد</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<div id="app" class="dashboard-shell">
+    <aside class="dashboard-sidebar">
+        <div class="sidebar-brand">
+            <div class="sidebar-logo">TF</div>
+            <div><div class="logo">TIME<span>FLOW</span></div><small>مدیریت کارکرد شخصی</small></div>
+        </div>
+        <nav>
+            <button data-page="dashboard" data-title="داشبورد" class="active"><span>⌂</span>داشبورد</button>
+            <button data-page="timesheet" data-title="تقویم کارکرد"><span>▦</span>تقویم کارکرد</button>
+            <button data-page="leave" data-title="مرخصی"><span>◷</span>مرخصی</button>
+            <button data-page="report" data-title="گزارش فردی"><span>◫</span>گزارش فردی</button>
+        </nav>
+        <div class="sidebar-user">
+            <div id="userInitial" class="user-avatar">U</div>
+            <div><strong id="userName">کاربر</strong><small>حساب شخصی</small></div>
+        </div>
+        <div class="aside-bottom">
+            <button id="themeBtn">حالت تاریک</button>
+            <button id="logoutBtn" class="logout-button">خروج از حساب</button>
+        </div>
+    </aside>
+
+    <main class="dashboard-main">
+        <header class="dashboard-header">
+            <div><span class="header-eyebrow">TIMEFLOW WORKSPACE</span><h1 id="pageTitle">داشبورد</h1><p id="welcome"></p></div>
+            <div class="header-clock"><span>ساعت فعلی</span><strong id="clock"></strong></div>
+        </header>
+
+        <section id="dashboard" class="page">
+            <div class="hero dashboard-hero">
+                <div class="hero-copy"><span class="hero-kicker">وضعیت امروز</span><h2 id="todayDate"></h2><p>ساعت موظفی ۸ ساعت و ۴۸ دقیقه است و ورود بین ۷ تا ۹ صبح شناور محاسبه می‌شود.</p></div>
+                <div class="hero-actions"><button id="checkInBtn" class="primary-btn">ثبت ورود الان</button><button id="checkOutBtn" class="secondary-btn hero-secondary">ثبت خروج الان</button></div>
+            </div>
+
+            <div id="todayCards" class="cards dashboard-metrics"></div>
+
+            <div class="dashboard-overview-grid">
+                <article class="panel progress-panel">
+                    <div class="panel-head compact-head"><div><span class="section-kicker">پیشرفت امروز</span><h2>ساعت موظفی</h2></div><strong id="todayProgressText">۰:۰۰ از ۸:۴۸</strong></div>
+                    <div class="progress-track"><span id="todayProgressBar"></span></div>
+                    <p id="todayStatusText" class="status-copy"></p>
+                </article>
+                <article class="panel rule-panel">
+                    <div><span class="section-kicker">قاعده محاسبه</span><h2>دوره جاری</h2></div>
+                    <div class="rule-row"><strong>۲۰</strong><span>شروع دوره</span><i>←</i><strong>۱۹</strong><span>پایان دوره بعد</span></div>
+                    <p>گزارش ماهانه بر اساس دوره بیستم هر ماه تا نوزدهم ماه بعد محاسبه می‌شود.</p>
+                </article>
+            </div>
+        </section>
+
+        <section id="timesheet" class="page" hidden>
+            <div class="panel calendar-panel elevated-panel">
+                <div class="panel-head"><div><span class="section-kicker">ثبت روزانه</span><h2>تقویم کارکرد</h2><p>روی هر روز کلیک کن و ساعت ورود، خروج و یادداشت را ثبت کن.</p></div><div class="calendar-nav"><button id="prevMonth" type="button">‹</button><strong id="calendarTitle"></strong><button id="nextMonth" type="button">›</button></div></div>
+                <div class="weekdays"><span>شنبه</span><span>یکشنبه</span><span>دوشنبه</span><span>سه‌شنبه</span><span>چهارشنبه</span><span>پنجشنبه</span><span>جمعه</span></div>
+                <div id="calendarGrid" class="calendar-grid"></div>
+                <div class="calendar-legend"><span><i class="ok"></i> کامل</span><span><i class="partial"></i> ناقص</span><span><i class="leave"></i> مرخصی</span><span><i class="empty"></i> بدون ثبت</span></div>
+            </div>
+        </section>
+
+        <section id="leave" class="page" hidden>
+            <div class="content-grid">
+                <div class="panel elevated-panel"><span class="section-kicker">درخواست جدید</span><h2>ثبت مرخصی</h2><div class="grid"><label>تاریخ<input id="leaveDate" type="text" inputmode="numeric" placeholder="۱۴۰۵/۰۴/۲۸"></label><label>نوع<select id="leaveType"><option value="HOURLY">ساعتی</option><option value="DAILY">روزانه</option></select></label><label class="hourly">از<input id="leaveStart" type="time"></label><label class="hourly">تا<input id="leaveEnd" type="time"></label><label class="wide">توضیح<input id="leaveDesc" placeholder="اختیاری"></label></div><button id="saveLeaveBtn" class="primary-btn leave-submit">ثبت مرخصی</button></div>
+                <div class="panel leave-note"><span class="section-kicker">راهنما</span><h2>نحوه محاسبه</h2><div class="info-list"><div><strong>مرخصی روزانه</strong><span>معادل کامل ۸:۴۸ ساعت موظفی همان روز</span></div><div><strong>مرخصی ساعتی</strong><span>به میزان فاصله ساعت شروع تا پایان به کارکرد اضافه می‌شود</span></div></div></div>
+            </div>
+            <div class="panel elevated-panel"><div class="panel-head"><div><span class="section-kicker">سوابق</span><h2>مرخصی‌های ثبت‌شده</h2></div></div><div id="leaveTable" class="table-wrap"></div></div>
+        </section>
+
+        <section id="report" class="page" hidden>
+            <div class="panel elevated-panel">
+                <div class="panel-head report-heading"><div><span class="section-kicker">تحلیل دوره</span><h2>گزارش فردی</h2><p id="periodLabel"></p></div><div class="report-actions"><button id="currentPeriodBtn" class="secondary-btn">دوره جاری</button><input id="reportFrom" type="text" inputmode="numeric" placeholder="۱۴۰۵/۰۴/۲۰"><input id="reportTo" type="text" inputmode="numeric" placeholder="۱۴۰۵/۰۵/۱۹"><button id="loadReportBtn" class="primary-btn">نمایش</button><button id="csvBtn" class="secondary-btn">CSV</button></div></div>
+                <div id="reportCards" class="cards dashboard-metrics"></div>
+                <div class="chart-grid"><article class="chart-card"><div class="chart-title"><span>روند روزانه</span><h3>کارکرد روزانه</h3></div><canvas id="workedChart"></canvas><div id="workedChartMeta" class="chart-meta"></div></article><article class="chart-card"><div class="chart-title"><span>ترکیب دوره</span><h3>وضعیت کلی</h3></div><canvas id="summaryChart"></canvas><div id="summaryChartMeta" class="chart-meta"></div></article><article class="chart-card wide-chart"><div class="chart-title"><span>تراز زمانی</span><h3>اضافه‌کار و کسری</h3></div><canvas id="balanceChart"></canvas><div id="balanceChartMeta" class="chart-meta"></div></article></div>
+                <div id="reportTable" class="table-wrap"></div>
+            </div>
+        </section>
+        <div id="toast"></div>
+    </main>
+</div>
+
+<div id="dayModal" class="modal" hidden>
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-card">
+        <div class="modal-head"><div><span>ثبت کارکرد روز</span><h2 id="modalDateTitle"></h2></div><button data-close-modal class="close-btn" type="button">×</button></div>
+        <input id="modalDate" type="hidden">
+        <div class="grid"><label>ساعت ورود<input id="modalCheckIn" type="time"></label><label>ساعت خروج<input id="modalCheckOut" type="time"></label><label class="wide">یادداشت<input id="modalNote" placeholder="اختیاری"></label></div>
+        <div id="modalDaySummary" class="mini-summary"></div>
+        <div class="modal-actions"><button data-close-modal class="secondary-btn" type="button">انصراف</button><button id="saveModalDay" class="primary-btn" type="button">ذخیره روز</button></div>
+    </div>
+</div>
+<script src="/dashboard.js"></script>
+</body>
+</html>
