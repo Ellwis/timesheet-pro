@@ -11,6 +11,6 @@ public record WorkPeriod(LocalDate from, LocalDate to) {
         } else {
             from = date.minusMonths(1).withDayOfMonth(20);
         }
-        return new WorkPeriod(from, from.plusMonths(1).minusDays(1));
+        return new WorkPeriod(from, from.plusMonths(1));
     }
 }

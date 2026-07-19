@@ -3,7 +3,7 @@
 const $ = id => document.getElementById(id);
 const state = {
     me: null,
-    calendarDate: new Date(),
+    calendarJalali: null,
     calendarDays: [],
     report: null,
     clockTimer: null
@@ -22,6 +22,7 @@ const formatJalaliDate = (value, options = {year: "numeric", month: "long", day:
     return date.toLocaleDateString("fa-IR-u-ca-persian", options);
 };
 const formatJalaliCompact = iso => formatJalaliDate(iso, {year: "numeric", month: "2-digit", day: "2-digit"});
+const formatJalaliMonthTitle = iso => formatJalaliDate(iso, {year: "numeric", month: "long"});
 const jalaliToGregorian = (jy, jm, jd) => {
     let year = jy - 979;
     let month = jm - 1;
@@ -56,6 +57,54 @@ const jalaliToGregorian = (jy, jm, jd) => {
     }
     return {gy, gm: gm + 1, gd: gDayNo + 1};
 };
+const gregorianToJalali = (gy, gm, gd) => {
+    const monthDays = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+    let year = gy - 1600;
+    let month = gm - 1;
+    let day = gd - 1;
+    let gDayNo = 365 * year + Math.floor((year + 3) / 4) - Math.floor((year + 99) / 100) + Math.floor((year + 399) / 400);
+    for (let i = 0; i < month; i++) gDayNo += monthDays[i];
+    if (month > 1 && ((gy % 4 === 0 && gy % 100 !== 0) || gy % 400 === 0)) gDayNo++;
+    gDayNo += day;
+    let jDayNo = gDayNo - 79;
+    const jNp = Math.floor(jDayNo / 12053);
+    jDayNo %= 12053;
+    let jy = 979 + 33 * jNp + 4 * Math.floor(jDayNo / 1461);
+    jDayNo %= 1461;
+    if (jDayNo >= 366) {
+        jy += Math.floor((jDayNo - 1) / 365);
+        jDayNo = (jDayNo - 1) % 365;
+    }
+    const jMonthDays = [31, 31, 31, 31, 31, 31, 30, 30, 30, 30, 30, 29];
+    let jm = 0;
+    while (jm < 11 && jDayNo >= jMonthDays[jm]) {
+        jDayNo -= jMonthDays[jm];
+        jm++;
+    }
+    return {jy, jm: jm + 1, jd: jDayNo + 1};
+};
+const getJalaliPartsFromIso = iso => {
+    const [gy, gm, gd] = iso.split("-").map(Number);
+    return gregorianToJalali(gy, gm, gd);
+};
+const jalaliMonthLength = (jy, jm) => {
+    const firstDay = jalaliToGregorian(jy, jm, 1);
+    const nextMonth = jm === 12 ? {jy: jy + 1, jm: 1} : {jy, jm: jm + 1};
+    const nextFirst = jalaliToGregorian(nextMonth.jy, nextMonth.jm, 1);
+    const firstDate = new Date(firstDay.gy, firstDay.gm - 1, firstDay.gd);
+    const nextDate = new Date(nextFirst.gy, nextFirst.gm - 1, nextFirst.gd);
+    return Math.round((nextDate - firstDate) / 86400000);
+};
+const jalaliToIso = (jy, jm, jd) => {
+    const {gy, gm, gd} = jalaliToGregorian(jy, jm, jd);
+    return `${gy}-${pad(gm)}-${pad(gd)}`;
+};
+const normalizeWorkPeriod = fromIso => {
+    const [year, month, day] = fromIso.split("-").map(Number);
+    const start = day >= 20 ? new Date(year, month - 1, 20) : new Date(year, month - 2, 20);
+    const end = new Date(start.getFullYear(), start.getMonth() + 1, 20);
+    return {from: localIso(start), to: localIso(end)};
+};
 const parseJalaliInput = value => {
     const normalized = toEnglishDigits(value).replaceAll("-", "/").trim();
     const match = normalized.match(/^(\d{4})\/(\d{1,2})\/(\d{1,2})$/);
@@ -74,6 +123,14 @@ const setJalaliInputValue = (id, iso) => {
     $(id).value = iso ? formatJalaliCompact(iso) : "";
 };
 const getJalaliInputValue = id => parseJalaliInput($(id).value);
+const addMinutesToTime = (time, minutesToAdd) => {
+    if (!time) return null;
+    const [hours, minutes] = time.split(":").map(Number);
+    if (!Number.isFinite(hours) || !Number.isFinite(minutes)) return null;
+    const total = hours * 60 + minutes + minutesToAdd;
+    const normalized = ((total % 1440) + 1440) % 1440;
+    return `${pad(Math.floor(normalized / 60))}:${pad(normalized % 60)}`;
+};
 const formatMinutes = minutes => {
     const safe = Math.max(0, Number(minutes) || 0);
     return toPersianDigits(`${Math.floor(safe / 60)}:${pad(safe % 60)}`);
@@ -164,6 +221,7 @@ function initializeShell() {
     state.clockTimer = setInterval(updateClock, 1000);
     $("todayDate").textContent = formatJalaliDate(new Date(), {weekday: "long", year: "numeric", month: "long", day: "numeric"});
     setJalaliInputValue("leaveDate", today());
+    state.calendarJalali = getJalaliPartsFromIso(today());
 }
 
 async function quickAction(url, button) {
@@ -197,43 +255,55 @@ async function loadToday() {
         : day.checkIn
             ? "ورود ثبت شده؛ خروج را فراموش نکن."
             : "هنوز ورود امروز ثبت نشده است.";
+    const leaveBy = day.checkIn ? addMinutesToTime(day.checkIn, day.requiredMinutes || 0) : null;
+    $("leaveByText").textContent = day.checkIn
+        ? day.checkOut
+            ? formatTime(day.checkOut)
+            : formatTime(leaveBy)
+        : "—";
+    $("leaveByHint").textContent = day.checkIn
+        ? day.checkOut
+            ? "خروج امروز ثبت شده است."
+            : "اگر بدون مرخصی ادامه بدهی، این زمان برای خروج پیشنهاد می‌شود."
+        : "بعد از ثبت ورود، زمان تقریبی خروج اینجا نمایش داده می‌شود.";
 }
 
 function calendarBounds() {
-    const year = state.calendarDate.getFullYear();
-    const month = state.calendarDate.getMonth();
-    const first = new Date(year, month, 1);
-    const last = new Date(year, month + 1, 0);
-    return {first, last, from: localIso(first), to: localIso(last)};
+    const {jy, jm} = state.calendarJalali;
+    const daysInMonth = jalaliMonthLength(jy, jm);
+    const firstIso = jalaliToIso(jy, jm, 1);
+    const lastIso = jalaliToIso(jy, jm, daysInMonth);
+    const firstDate = new Date(`${firstIso}T12:00:00`);
+    return {jy, jm, daysInMonth, firstIso, lastIso, firstDate};
 }
 
 async function loadCalendar() {
     if (!state.me) return;
-    const {first, last, from, to} = calendarBounds();
-    state.calendarDays = await api(`/api/timesheet?from=${from}&to=${to}`);
-    $("calendarTitle").textContent = formatJalaliDate(first, {year: "numeric", month: "long"});
-    renderCalendar(first, last);
+    const {jy, jm, daysInMonth, firstIso, lastIso, firstDate} = calendarBounds();
+    state.calendarDays = await api(`/api/timesheet?from=${firstIso}&to=${lastIso}`);
+    $("calendarTitle").textContent = formatJalaliMonthTitle(firstIso);
+    renderCalendar({jy, jm, daysInMonth, firstDate});
 }
 
-function renderCalendar(first, last) {
+function renderCalendar({jy, jm, daysInMonth, firstDate}) {
     const grid = $("calendarGrid");
     const byDate = new Map(state.calendarDays.map(day => [day.date, day]));
-    const saturdayIndex = (first.getDay() + 1) % 7;
+    const saturdayIndex = (firstDate.getDay() + 1) % 7;
     let html = "";
 
     for (let index = 0; index < saturdayIndex; index++) {
         html += '<button class="calendar-day outside" disabled></button>';
     }
 
-    for (let dayNumber = 1; dayNumber <= last.getDate(); dayNumber++) {
-        const date = new Date(first.getFullYear(), first.getMonth(), dayNumber);
-        const iso = localIso(date);
+    for (let dayNumber = 1; dayNumber <= daysInMonth; dayNumber++) {
+        const iso = jalaliToIso(jy, jm, dayNumber);
         const day = byDate.get(iso) || {};
         const classes = [];
         if (day.leaveMinutes > 0) classes.push("leave-state");
         else if (day.checkIn && day.checkOut) classes.push("complete");
         else if (day.checkIn || day.checkOut) classes.push("partial");
         if (iso === today()) classes.push("today");
+        const jalaliLabel = `${toPersianDigits(String(dayNumber))} ${formatJalaliDate(iso, {month: "short"})}`;
 
         const status = day.checkIn && day.checkOut
             ? `کارکرد ${formatMinutes(day.workedMinutes)}`
@@ -243,6 +313,7 @@ function renderCalendar(first, last) {
 
         html += `<button class="calendar-day ${classes.join(" ")}" data-date="${iso}">
             <span class="day-number">${persianNumber.format(dayNumber)}</span>
+            <span class="day-label">${escapeHtml(jalaliLabel)}</span>
             <span class="day-times">${escapeHtml(formatTime(day.checkIn))} تا ${escapeHtml(formatTime(day.checkOut))}</span>
             <span class="day-status">${escapeHtml(status)}</span>
         </button>`;
@@ -356,12 +427,21 @@ async function setCurrentPeriod() {
 }
 
 async function loadReport() {
-    const from = getJalaliInputValue("reportFrom");
-    const to = getJalaliInputValue("reportTo");
+    const fromInput = getJalaliInputValue("reportFrom");
+    const toInput = getJalaliInputValue("reportTo");
+    if (!fromInput || !toInput) return;
+    const normalized = normalizeWorkPeriod(fromInput);
+    if (normalized.to !== toInput) {
+        toast("بازه گزارش باید از روز ۲۰ تا ۲۰ ماه بعد باشد.", "error");
+        return;
+    }
+    const {from, to} = normalized;
     if (!from || !to) return;
     try {
         const report = await api(`/api/reports/summary?from=${from}&to=${to}`);
         state.report = report;
+        setJalaliInputValue("reportFrom", from);
+        setJalaliInputValue("reportTo", to);
         $("periodLabel").textContent = `بازه گزارش: ${formatJalaliCompact(from)} تا ${formatJalaliCompact(to)}`;
         $("reportCards").innerHTML = [
             card("کارکرد", formatMinutes(report.workedMinutes), "primary"),
@@ -512,11 +592,13 @@ function bindActions() {
     $("checkInBtn").addEventListener("click", event => quickAction("/api/timesheet/check-in", event.currentTarget));
     $("checkOutBtn").addEventListener("click", event => quickAction("/api/timesheet/check-out", event.currentTarget));
     $("prevMonth").addEventListener("click", () => {
-        state.calendarDate = new Date(state.calendarDate.getFullYear(), state.calendarDate.getMonth() - 1, 1);
+        if (state.calendarJalali.jm === 1) state.calendarJalali = {jy: state.calendarJalali.jy - 1, jm: 12, jd: 1};
+        else state.calendarJalali = {jy: state.calendarJalali.jy, jm: state.calendarJalali.jm - 1, jd: 1};
         loadCalendar();
     });
     $("nextMonth").addEventListener("click", () => {
-        state.calendarDate = new Date(state.calendarDate.getFullYear(), state.calendarDate.getMonth() + 1, 1);
+        if (state.calendarJalali.jm === 12) state.calendarJalali = {jy: state.calendarJalali.jy + 1, jm: 1, jd: 1};
+        else state.calendarJalali = {jy: state.calendarJalali.jy, jm: state.calendarJalali.jm + 1, jd: 1};
         loadCalendar();
     });
     document.querySelectorAll("[data-close-modal]").forEach(element => {
@@ -527,6 +609,12 @@ function bindActions() {
     $("saveLeaveBtn").addEventListener("click", saveLeave);
     $("currentPeriodBtn").addEventListener("click", async () => { await setCurrentPeriod(); await loadReport(); });
     $("loadReportBtn").addEventListener("click", loadReport);
+    $("reportFrom").addEventListener("change", () => {
+        const from = getJalaliInputValue("reportFrom");
+        if (!from) return;
+        setJalaliInputValue("reportFrom", normalizeWorkPeriod(from).from);
+        setJalaliInputValue("reportTo", normalizeWorkPeriod(from).to);
+    });
     $("csvBtn").addEventListener("click", () => {
         const from = getJalaliInputValue("reportFrom");
         const to = getJalaliInputValue("reportTo");
@@ -534,7 +622,12 @@ function bindActions() {
             toast("بازه گزارش را به صورت جلالی و معتبر وارد کن.", "error");
             return;
         }
-        location.href = `/api/reports/csv?from=${from}&to=${to}`;
+        const normalized = normalizeWorkPeriod(from);
+        if (normalized.to !== to) {
+            toast("خروجی گزارش فقط برای بازه ۲۰ تا ۲۰ ماه بعد مجاز است.", "error");
+            return;
+        }
+        location.href = `/api/reports/csv?from=${normalized.from}&to=${normalized.to}`;
     });
     window.addEventListener("resize", () => state.report && drawCharts(state.report));
 }

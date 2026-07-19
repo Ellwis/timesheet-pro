@@ -49,11 +49,16 @@
                     <div class="panel-head compact-head"><div><span class="section-kicker">پیشرفت امروز</span><h2>ساعت موظفی</h2></div><strong id="todayProgressText">۰:۰۰ از ۸:۴۸</strong></div>
                     <div class="progress-track"><span id="todayProgressBar"></span></div>
                     <p id="todayStatusText" class="status-copy"></p>
+                    <div id="leaveByCard" class="leave-by-card">
+                        <span>زمان خروج پیشنهادی</span>
+                        <strong id="leaveByText">—</strong>
+                        <small id="leaveByHint">بعد از ثبت ورود، زمان تقریبی خروج اینجا نمایش داده می‌شود.</small>
+                    </div>
                 </article>
                 <article class="panel rule-panel">
                     <div><span class="section-kicker">قاعده محاسبه</span><h2>دوره جاری</h2></div>
-                    <div class="rule-row"><strong>۲۰</strong><span>شروع دوره</span><i>←</i><strong>۱۹</strong><span>پایان دوره بعد</span></div>
-                    <p>گزارش ماهانه بر اساس دوره بیستم هر ماه تا نوزدهم ماه بعد محاسبه می‌شود.</p>
+                    <div class="rule-row"><strong>۲۰</strong><span>شروع دوره</span><i>←</i><strong>۲۰</strong><span>پایان ماه بعد</span></div>
+                    <p>گزارش ماهانه بر اساس دوره بیستم هر ماه تا بیستم ماه بعد محاسبه می‌شود.</p>
                 </article>
             </div>
         </section>
@@ -77,7 +82,7 @@
 
         <section id="report" class="page" hidden>
             <div class="panel elevated-panel">
-                <div class="panel-head report-heading"><div><span class="section-kicker">تحلیل دوره</span><h2>گزارش فردی</h2><p id="periodLabel"></p></div><div class="report-actions"><button id="currentPeriodBtn" class="secondary-btn">دوره جاری</button><input id="reportFrom" type="text" inputmode="numeric" placeholder="۱۴۰۵/۰۴/۲۰"><input id="reportTo" type="text" inputmode="numeric" placeholder="۱۴۰۵/۰۵/۱۹"><button id="loadReportBtn" class="primary-btn">نمایش</button><button id="csvBtn" class="secondary-btn">CSV</button></div></div>
+                <div class="panel-head report-heading"><div><span class="section-kicker">تحلیل دوره</span><h2>گزارش فردی</h2><p id="periodLabel"></p></div><div class="report-actions"><button id="currentPeriodBtn" class="secondary-btn">دوره جاری</button><input id="reportFrom" type="text" inputmode="numeric" placeholder="۱۴۰۵/۰۴/۲۰"><input id="reportTo" type="text" inputmode="numeric" placeholder="۱۴۰۵/۰۵/۲۰"><button id="loadReportBtn" class="primary-btn">نمایش</button><button id="csvBtn" class="secondary-btn">CSV</button></div></div>
                 <div id="reportCards" class="cards dashboard-metrics"></div>
                 <div class="chart-grid"><article class="chart-card"><div class="chart-title"><span>روند روزانه</span><h3>کارکرد روزانه</h3></div><canvas id="workedChart"></canvas><div id="workedChartMeta" class="chart-meta"></div></article><article class="chart-card"><div class="chart-title"><span>ترکیب دوره</span><h3>وضعیت کلی</h3></div><canvas id="summaryChart"></canvas><div id="summaryChartMeta" class="chart-meta"></div></article><article class="chart-card wide-chart"><div class="chart-title"><span>تراز زمانی</span><h3>اضافه‌کار و کسری</h3></div><canvas id="balanceChart"></canvas><div id="balanceChartMeta" class="chart-meta"></div></article></div>
                 <div id="reportTable" class="table-wrap"></div>

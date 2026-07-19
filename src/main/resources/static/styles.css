@@ -21,4 +21,23 @@
 .chart-meta-card span{display:block;color:var(--muted);font-size:11px}
 .chart-meta-card strong{display:block;margin-top:6px;font-size:18px}
 .chart-meta-card small{display:block;margin-top:4px;color:var(--muted);font-size:11px}
+.leave-by-card{margin-top:14px;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:var(--soft)}
+.leave-by-card span{display:block;color:var(--muted);font-size:11px}
+.leave-by-card strong{display:block;margin-top:6px;font-size:24px;color:var(--primary)}
+.leave-by-card small{display:block;margin-top:6px;color:var(--muted);font-size:12px;line-height:1.8}
+.calendar-panel{background:var(--surface)}
+.calendar-grid{direction:rtl}
+.calendar-day{text-align:right;align-items:flex-start;min-height:120px;border-radius:16px;background:var(--soft);box-shadow:none;border:1px solid var(--line)}
+.calendar-day:hover{transform:translateY(-2px);box-shadow:none;border-color:var(--primary)}
+.calendar-day.today{background:color-mix(in srgb,var(--primary) 6%,var(--surface));border-color:var(--primary)}
+.calendar-day.complete,.calendar-day.partial,.calendar-day.leave-state{border-top:1px solid var(--line)}
+.calendar-day.complete{border-right:4px solid var(--green)}
+.calendar-day.partial{border-right:4px solid var(--amber)}
+.calendar-day.leave-state{border-right:4px solid var(--primary2)}
+.calendar-day.outside{background:var(--surface);opacity:.45;border-style:dashed}
+.day-number{font-size:20px;line-height:1}
+.day-label{font-size:11px;color:var(--muted)}
+.day-status{font-size:11px;font-weight:700}
+.day-times{direction:ltr;background:none;padding:0;border-radius:0;border:0}
 @media(max-width:650px){.chart-meta{grid-template-columns:1fr}}
+@media(max-width:650px){.calendar-day{min-height:102px}.day-label{display:none}.leave-by-card strong{font-size:20px}}
