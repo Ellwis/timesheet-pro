@@ -31,7 +31,11 @@ public class WorkCalculator {
         return new Result(worked, credited, total, overtime, shortage, late, requiredMinutes);
     }
 
-    public int requiredMinutes() { return requiredMinutes; }
+    public int requiredMinutes() {
+        return requiredMinutes;
+    }
+
     public record Result(int workedMinutes, int leaveMinutes, int creditedMinutes, int overtimeMinutes,
-                         int shortageMinutes, int lateMinutes, int requiredMinutes) {}
+                         int shortageMinutes, int lateMinutes, int requiredMinutes) {
+    }
 }

@@ -32,17 +32,17 @@ public class AuthController {
     public Map<String, String> register(@Valid @RequestBody RegisterRequest request) {
         String username = request.username().trim();
         long count = jdbc.sql("SELECT COUNT(*) FROM app_user WHERE username=? COLLATE NOCASE")
-            .param(username)
-            .query(Long.class)
-            .single();
+                .param(username)
+                .query(Long.class)
+                .single();
 
         if (count > 0) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "این نام کاربری قبلاً ثبت شده است.");
         }
 
         jdbc.sql("INSERT INTO app_user(username,password_hash,display_name,created_at) VALUES(?,?,?,?)")
-            .params(username, encoder.encode(request.password()), request.displayName().trim(), LocalDateTime.now().toString())
-            .update();
+                .params(username, encoder.encode(request.password()), request.displayName().trim(), LocalDateTime.now().toString())
+                .update();
 
         return Map.of("message", "ثبت‌نام با موفقیت انجام شد.");
     }
@@ -51,15 +51,15 @@ public class AuthController {
     public Map<String, Object> login(@Valid @RequestBody LoginRequest request, HttpSession session) {
         String username = request.username().trim();
         UserRow user = jdbc.sql("SELECT id,username,password_hash,display_name FROM app_user WHERE username=? COLLATE NOCASE")
-            .param(username)
-            .query((rs, rowNum) -> new UserRow(
-                rs.getLong("id"),
-                rs.getString("username"),
-                rs.getString("password_hash"),
-                rs.getString("display_name")
-            ))
-            .optional()
-            .orElseThrow(() -> unauthorized());
+                .param(username)
+                .query((rs, rowNum) -> new UserRow(
+                        rs.getLong("id"),
+                        rs.getString("username"),
+                        rs.getString("password_hash"),
+                        rs.getString("display_name")
+                ))
+                .optional()
+                .orElseThrow(() -> unauthorized());
 
         if (!encoder.matches(request.password(), user.passwordHash())) {
             throw unauthorized();
@@ -82,14 +82,14 @@ public class AuthController {
     public Map<String, Object> me(HttpSession session) {
         long userId = requireSessionUserId(session);
         return jdbc.sql("SELECT id,username,display_name FROM app_user WHERE id=?")
-            .param(userId)
-            .query((rs, rowNum) -> Map.<String, Object>of(
-                "id", rs.getLong("id"),
-                "username", rs.getString("username"),
-                "displayName", rs.getString("display_name")
-            ))
-            .optional()
-            .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "کاربر پیدا نشد."));
+                .param(userId)
+                .query((rs, rowNum) -> Map.<String, Object>of(
+                        "id", rs.getLong("id"),
+                        "username", rs.getString("username"),
+                        "displayName", rs.getString("display_name")
+                ))
+                .optional()
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "کاربر پیدا نشد."));
     }
 
     private long requireSessionUserId(HttpSession session) {
@@ -104,28 +104,31 @@ public class AuthController {
 
     private Map<String, Object> userResponse(UserRow user) {
         return Map.of(
-            "id", user.id(),
-            "username", user.username(),
-            "displayName", user.displayName()
+                "id", user.id(),
+                "username", user.username(),
+                "displayName", user.displayName()
         );
     }
 
     public record RegisterRequest(
-        @NotBlank(message = "نام کاربری اجباری است.")
-        @Pattern(regexp = "[A-Za-z0-9_.-]{3,40}", message = "نام کاربری باید ۳ تا ۴۰ کاراکتر انگلیسی باشد.")
-        String username,
-        @NotBlank(message = "رمز عبور اجباری است.")
-        @Size(min = 4, max = 100, message = "رمز عبور باید حداقل ۴ کاراکتر باشد.")
-        String password,
-        @NotBlank(message = "نام و نام خانوادگی اجباری است.")
-        @Size(max = 80, message = "نام و نام خانوادگی طولانی است.")
-        String displayName
-    ) {}
+            @NotBlank(message = "نام کاربری اجباری است.")
+            @Pattern(regexp = "[A-Za-z0-9_.-]{3,40}", message = "نام کاربری باید ۳ تا ۴۰ کاراکتر انگلیسی باشد.")
+            String username,
+            @NotBlank(message = "رمز عبور اجباری است.")
+            @Size(min = 4, max = 100, message = "رمز عبور باید حداقل ۴ کاراکتر باشد.")
+            String password,
+            @NotBlank(message = "نام و نام خانوادگی اجباری است.")
+            @Size(max = 80, message = "نام و نام خانوادگی طولانی است.")
+            String displayName
+    ) {
+    }
 
     public record LoginRequest(
-        @NotBlank(message = "نام کاربری اجباری است.") String username,
-        @NotBlank(message = "رمز عبور اجباری است.") String password
-    ) {}
+            @NotBlank(message = "نام کاربری اجباری است.") String username,
+            @NotBlank(message = "رمز عبور اجباری است.") String password
+    ) {
+    }
 
-    public record UserRow(long id, String username, String passwordHash, String displayName) {}
+    public record UserRow(long id, String username, String passwordHash, String displayName) {
+    }
 }
